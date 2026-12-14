@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173b57">
+  <meta name="description" content="個人客戶資料管理系統">
+  <title>客戶資料管理系統</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">CUSTOMER WORKSPACE</div>
+      <h1>客戶資料管理</h1>
+    </div>
+    <button id="logoutBtn" class="button ghost hidden">登出</button>
+  </header>
+
+  <main class="shell">
+    <section id="authPanel" class="panel auth-panel">
+      <div class="panel-heading">
+        <div>
+          <div class="eyebrow">SECURE SIGN IN</div>
+          <h2 id="authTitle">登入帳號</h2>
+          <p class="muted">每個帳號只能存取自己建立的客戶。</p>
+        </div>
+      </div>
+      <div class="tabs">
+        <button id="loginTab" class="tab active" type="button">登入</button>
+        <button id="signupTab" class="tab" type="button">註冊新帳號</button>
+      </div>
+      <form id="authForm" class="form-grid">
+        <label class="full">電子郵件<input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com"></label>
+        <label class="full">密碼<input id="authPassword" type="password" autocomplete="current-password" minlength="10" required placeholder="至少 10 個字元"></label>
+        <button id="authSubmit" class="button primary full" type="submit">登入</button>
+      </form>
+      <p id="authMessage" class="message" aria-live="polite"></p>
+      <p class="fineprint">註冊後請依照驗證信完成電子郵件驗證。請勿使用與網銀相同的密碼。</p>
+    </section>
+
+    <section id="appPanel" class="hidden">
+      <div class="welcome-row">
+        <div>
+          <div class="eyebrow">MY CLIENTS</div>
+          <h2>我的客戶</h2>
+          <p id="signedInAs" class="muted"></p>
+        </div>
+        <button id="addCustomerBtn" class="button primary">＋ 新增客戶</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card"><span>客戶總數</span><strong id="customerCount">0</strong></div>
+        <div class="stat-card"><span>本月新增</span><strong id="monthCount">0</strong></div>
+      </div>
+
+      <div class="toolbar">
+        <input id="searchInput" type="search" placeholder="搜尋姓名、電話、備註">
+        <button id="refreshBtn" class="button secondary">重新整理</button>
+      </div>
+      <div id="customerList" class="customer-list"></div>
+      <p id="listMessage" class="message" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <dialog id="customerDialog" class="dialog">
+    <form id="customerForm" method="dialog">
+      <div class="dialog-head">
+        <div>
+          <div class="eyebrow">CUSTOMER PROFILE</div>
+          <h2 id="dialogTitle">新增客戶</h2>
+        </div>
+        <button type="button" id="closeDialogBtn" class="icon-button" aria-label="關閉">×</button>
+      </div>
+      <input id="customerId" type="hidden">
+      <div class="form-grid">
+        <label>客戶姓名 <span class="required">*</span><input id="customerName" maxlength="80" required></label>
+        <label>手機號碼<input id="customerPhone" type="tel" maxlength="30" autocomplete="off"></label>
+        <label>出生年月日<input id="customerDob" type="date"></label>
+        <label>職業<input id="customerOccupation" maxlength="100"></label>
+        <label class="full">備註<textarea id="customerNotes" rows="3" maxlength="2000"></textarea></label>
+      </div>
+
+      <div class="section-divider"></div>
+      <h3>選填服務紀錄</h3>
+      <p class="muted small">僅記錄辦理項目與狀態，不保存網銀密碼、交易密碼、OTP 或驗證碼。</p>
+      <div class="optional-card">
+        <label class="check-line"><input id="bankEnabled" type="checkbox"> 有網銀資料／設定需求</label>
+        <div id="bankFields" class="form-grid nested hidden">
+          <label>銀行名稱<input id="bankName" maxlength="100"></label>
+          <label>帳號識別（建議末四碼）<input id="bankIdentifier" maxlength="30" autocomplete="off"></label>
+          <label class="full">辦理狀態
+            <select id="bankStatus"><option value="未處理">未處理</option><option value="處理中">處理中</option><option value="已完成">已完成</option></select>
+          </label>
+        </div>
+      </div>
+      <div class="optional-card">
+        <label class="check-line"><input id="appEnabled" type="checkbox"> 有 App 資料／設定需求</label>
+        <div id="appFields" class="form-grid nested hidden">
+          <label>App 名稱<input id="appName" maxlength="100"></label>
+          <label>登入帳號識別（可用遮罩或暱稱）<input id="appIdentifier" maxlength="100" autocomplete="off"></label>
+          <label class="full">辦理狀態
+            <select id="appStatus"><option value="未處理">未處理</option><option value="處理中">處理中</option><option value="已完成">已完成</option></select>
+          </label>
+        </div>
+      </div>
+      <p class="fineprint">身分證字號、完整銀行帳號、密碼及疾病細節不放在本階段表單。正式上線前請確認公司個資及雲端服務規範。</p>
+      <div class="dialog-actions">
+        <button type="button" id="cancelBtn" class="button secondary">取消</button>
+        <button type="submit" id="saveCustomerBtn" class="button primary">儲存客戶</button>
+      </div>
+      <p id="formMessage" class="message" aria-live="polite"></p>
+    </form>
+  </dialog>
+
+  <dialog id="detailDialog" class="dialog">
+    <div class="dialog-head">
+      <div><div class="eyebrow">CUSTOMER DETAILS</div><h2 id="detailName">客戶資料</h2></div>
+      <button type="button" id="closeDetailBtn" class="icon-button" aria-label="關閉">×</button>
+    </div>
+    <div id="detailContent"></div>
+    <div class="dialog-actions">
+      <button id="editFromDetailBtn" class="button secondary">編輯</button>
+      <button id="deleteCustomerBtn" class="button danger">刪除客戶</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
