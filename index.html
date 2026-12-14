@@ -52,8 +52,17 @@
 
       <div class="stats">
         <div class="stat-card"><span>客戶總數</span><strong id="customerCount">0</strong></div>
+        <div class="stat-card"><span>家庭戶數</span><strong id="householdCount">0</strong></div>
         <div class="stat-card"><span>本月新增</span><strong id="monthCount">0</strong></div>
       </div>
+      <div class="toolbar">
+        <button id="createHouseholdBtn" class="button secondary">＋ 建立家庭戶</button>
+        <button id="showHouseholdsBtn" class="button secondary">家庭戶總覽</button>
+      </div>
+      <section id="householdSection" class="panel hidden">
+        <div class="dialog-head"><h2>家庭戶總覽</h2><button id="closeHouseholdsBtn" class="button ghost">收合</button></div>
+        <div id="householdList" class="customer-list"></div>
+      </section>
 
       <div class="toolbar">
         <input id="searchInput" type="search" placeholder="搜尋姓名、電話、備註">
@@ -75,6 +84,16 @@
       </div>
       <input id="customerId" type="hidden">
       <div class="form-grid">
+        <label class="full">家庭歸戶
+          <select id="customerHousehold"><option value="">未歸戶（個人客戶）</option></select>
+        </label>
+        <label>家庭關係
+          <select id="customerRelation">
+            <option value="戶長">戶長</option><option value="配偶">配偶</option>
+            <option value="子女">子女</option><option value="父母">父母</option>
+            <option value="兄弟姊妹">兄弟姊妹</option><option value="其他">其他</option>
+          </select>
+        </label>
         <label>客戶姓名 <span class="required">*</span><input id="customerName" maxlength="80" required></label>
         <label>手機號碼<input id="customerPhone" type="tel" maxlength="30" autocomplete="off"></label>
         <label>出生年月日<input id="customerDob" type="date"></label>
@@ -111,6 +130,22 @@
         <button type="submit" id="saveCustomerBtn" class="button primary">儲存客戶</button>
       </div>
       <p id="formMessage" class="message" aria-live="polite"></p>
+    </form>
+  </dialog>
+
+  <dialog id="householdDialog" class="dialog">
+    <form id="householdForm" method="dialog">
+      <div class="dialog-head">
+        <div><div class="eyebrow">HOUSEHOLD</div><h2>建立家庭戶</h2></div>
+        <button type="button" id="closeHouseholdDialogBtn" class="icon-button" aria-label="關閉">×</button>
+      </div>
+      <label>家庭名稱 <span class="required">*</span><input id="householdName" maxlength="100" required placeholder="例如：王先生家庭"></label>
+      <p class="muted small">建立後可直接新增成員，也可將已存在的客戶歸入此戶。</p>
+      <div class="dialog-actions">
+        <button type="button" id="cancelHouseholdBtn" class="button secondary">取消</button>
+        <button type="submit" id="saveHouseholdBtn" class="button primary">建立家庭戶</button>
+      </div>
+      <p id="householdMessage" class="message" aria-live="polite"></p>
     </form>
   </dialog>
 
