@@ -1,5 +1,5 @@
 // 僅快取外殼資源；不快取 API、客戶資料或文件。
-const CACHE = "customer-manager-shell-v3";
+const CACHE = "customer-manager-shell-v4";
 const ASSETS = ["./", "./index.html", "./styles.css", "./config.js", "./app.js", "./manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));

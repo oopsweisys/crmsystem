@@ -25,7 +25,7 @@
   async function loadAll() {
     message("listMessage", "正在載入...");
     const [cRes, hRes] = await Promise.all([
-      supabase.from("customers").select("id,name,phone,date_of_birth,occupation,notes,created_at,household_id,family_relation,bank_records(id,bank_name,account_identifier,status),app_records(id,app_name,account_identifier,status)").order("created_at", {ascending:false}),
+      supabase.from("customers").select("id,name,national_id,phone,date_of_birth,occupation,notes,created_at,household_id,family_relation,bank_records(id,bank_name,account_identifier,status),app_records(id,app_name,account_identifier,status)").order("created_at", {ascending:false}),
       supabase.from("households").select("id,name,created_at").order("created_at", {ascending:false})
     ]);
     if (cRes.error) { message("listMessage", `客戶載入失敗：${cRes.error.message}`, "error"); return; }
@@ -67,7 +67,7 @@
   }
   function fillCustomerForm(c) {
     resetCustomerForm(); $("customerId").value = c.id; $("dialogTitle").textContent = "編輯客戶";
-    $("customerName").value = c.name || ""; $("customerPhone").value = c.phone || ""; $("customerDob").value = c.date_of_birth || "";
+    $("customerName").value = c.name || ""; $("customerNationalId").value = c.national_id || ""; $("customerPhone").value = c.phone || ""; $("customerDob").value = c.date_of_birth || "";
     $("customerOccupation").value = c.occupation || ""; $("customerNotes").value = c.notes || "";
     $("customerHousehold").value = c.household_id || ""; $("customerRelation").value = c.family_relation || "其他";
     const b = c.bank_records?.[0]; if (b) { $("bankEnabled").checked = true; $("bankFields").classList.remove("hidden"); $("bankName").value = b.bank_name || ""; $("bankIdentifier").value = b.account_identifier || ""; $("bankStatus").value = b.status; }
@@ -80,7 +80,9 @@
   }
   async function saveCustomer(e) {
     e.preventDefault(); const id = $("customerId").value;
-    const payload = {name:$("customerName").value.trim(),phone:$("customerPhone").value.trim()||null,date_of_birth:$("customerDob").value||null,occupation:$("customerOccupation").value.trim()||null,notes:$("customerNotes").value.trim()||null,household_id:$("customerHousehold").value||null,family_relation:$("customerHousehold").value?$("customerRelation").value:null};
+    const nationalId = $("customerNationalId").value.trim().toUpperCase();
+    if (nationalId && !/^[A-Z0-9-]{8,20}$/.test(nationalId)) return message("formMessage","身分證字號／居留證號格式不正確，請確認後再輸入。","error");
+    const payload = {name:$("customerName").value.trim(),national_id:nationalId||null,phone:$("customerPhone").value.trim()||null,date_of_birth:$("customerDob").value||null,occupation:$("customerOccupation").value.trim()||null,notes:$("customerNotes").value.trim()||null,household_id:$("customerHousehold").value||null,family_relation:$("customerHousehold").value?$("customerRelation").value:null};
     if (!payload.name) return message("formMessage","請輸入客戶姓名。","error");
     $("saveCustomerBtn").disabled = true; message("formMessage","正在儲存...");
     try {
@@ -105,7 +107,8 @@
   function openDetails(id) {
     selectedCustomer = customers.find(c=>c.id===id); if(!selectedCustomer) return; const c=selectedCustomer;
     $("detailName").textContent=c.name;
-    const rows=[["手機",c.phone],["出生年月日",dateText(c.date_of_birth)],["職業",c.occupation],["備註",c.notes],["家庭戶",householdName(c.household_id)],["家庭關係",c.family_relation],["建立日期",dateText(c.created_at.slice(0,10))]];
+    const maskedId = c.national_id ? (c.national_id.length > 4 ? "＊".repeat(c.national_id.length - 4) + c.national_id.slice(-4) : "＊".repeat(c.national_id.length)) : "—";
+    const rows=[["身分證字號／居留證號",maskedId],["手機",c.phone],["出生年月日",dateText(c.date_of_birth)],["職業",c.occupation],["備註",c.notes],["家庭戶",householdName(c.household_id)],["家庭關係",c.family_relation],["建立日期",dateText(c.created_at.slice(0,10))]];
     const b=c.bank_records?.[0], a=c.app_records?.[0]; if(b) rows.push(["銀行名稱",b.bank_name],["帳號識別",b.account_identifier],["網銀狀態",b.status]); if(a) rows.push(["App 名稱",a.app_name],["App 帳號識別",a.account_identifier],["App 狀態",a.status]);
     $("detailContent").innerHTML=`<div class="detail-grid">${rows.map(([k,v])=>`<div class="detail-row"><span>${esc(k)}</span><strong>${esc(v||"—")}</strong></div>`).join("")}</div>`;
     detailDialog.showModal();

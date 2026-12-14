@@ -80,3 +80,12 @@
 2. 先建立家庭戶，再從新增客戶畫面選擇該家庭戶新增成員。
 
 部署前請先在 Supabase SQL Editor 執行 `supabase/household-migration.sql`。此升級採非破壞性變更，既有客戶不會被刪除，原有客戶預設維持未歸戶。家庭戶及客戶仍以登入帳號 owner_id 隔離。
+
+
+## 身分證字號／居留證號欄位升級
+
+1. 在 Supabase SQL Editor 執行 `supabase/national-id-migration.sql`。
+2. 將本 ZIP 內所有檔案上傳至 GitHub Repository，覆蓋同名檔案。
+3. 此欄位為選填；客戶明細預設遮蔽，只顯示末四碼。
+
+重要：身分證字號屬敏感個人資料。此版本使用 Supabase RLS 限制每個登入帳號只能讀取自己的客戶資料，但資料庫欄位仍是一般文字欄位，並非應用層端對端加密。正式存放真實身分證字號前，應先確認公司個資規範與加密、備份及存取管理要求。
