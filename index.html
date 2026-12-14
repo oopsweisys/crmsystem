@@ -162,6 +162,15 @@
     </div>
   </dialog>
 
+  <dialog id="questionnaireDialog" class="dialog wide-dialog">
+    <form id="questionnaireForm" method="dialog">
+      <div class="dialog-head"><div><div class="eyebrow">CUSTOMER QUESTIONNAIRE</div><h2 id="questionnaireTitle">問卷填寫</h2><p id="questionnaireCustomer" class="muted"></p></div><button type="button" id="closeQuestionnaireBtn" class="icon-button" aria-label="關閉">×</button></div>
+      <div id="questionnaireFields" class="form-grid"></div>
+      <div class="dialog-actions"><button type="button" id="cancelQuestionnaireBtn" class="button secondary">取消</button><button type="submit" id="saveQuestionnaireBtn" class="button primary">儲存表單</button></div>
+      <p id="questionnaireMessage" class="message" aria-live="polite"></p>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
