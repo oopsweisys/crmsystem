@@ -1,6 +1,6 @@
-// Supabase 前端公開 anon key；資料安全仍由資料庫 RLS 控制。
-// 不可將 service_role / secret key 放在前端。
+// 請填入 Supabase 專案的 Project URL 與 anon/publishable key。
+// 只能使用 anon/publishable key；絕對不可放入 service_role key。
 window.APP_CONFIG = {
-  SUPABASE_URL: "https://jxjcmcgwernogzsjorud.supabase.co",
-  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp4amNtY2d3ZXJub2d6c2pvcnVkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTQ5MjUsImV4cCI6MjExMjc3MDkyNX0.lkpRFf8IV3m3DpiKYOfwgFvM47NgysUNNC9QT64LsHw"
+  SUPABASE_URL: "YOUR_SUPABASE_PROJECT_URL",
+  SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY"
 };
